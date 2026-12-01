@@ -1,4 +1,45 @@
 📋 Release Notes / 版本更新日誌
+🚀 v4.4.6
+[Microphone / Audio] Fixed False MP3 Asset Validation: Narrowed audio-file checks, UI panel toggling, and post-test cleanup from "Audio" in test_type to test_type.startswith("Audio -"), unblocking Microphone Audio HAL Stress (tinycap) from requiring a local MP3 file.
+[Fingerprint Mode 4] Added SELinux-Safe dumpsys usb Fallback: Expanded _get_usb_devices() to a 3-tier detection flow (lsusb -> /sys/bus/usb/devices -> adb shell dumpsys usb), parsing decimal and hex mVendorId/mProductId, vendor_id/product_id, and idVendor/idProduct for non-root Android 14–16 builds.
+[Browser Download] Modern Chrome FRE Bypass & URL Re-Trigger: Rewrote _check_and_click_download_prompt() with attribute-order-independent XML node parsing, prioritized resource-ID matching (signin_fre_dismiss_button, ack_button, terms_accept), EN/ZH FRE button text matching (Use without an account, Got it, 不使用帳戶, 我知道了), and automatic VIEW intent re-triggering if Chrome FRE swallows the initial download URL.
+[Local File Copy Stress] Anti-False-PASS Verification: Auto-generates a 10MB test payload (copy_test_10mb.bin) when the source path is missing or empty, and verifies non-zero destination output via du -sk and ls -A on every cycle.
+[Compliance & QA Suite] Preserved GDPR Popup & Full 36-Test Automation: Retained the mandatory startup GDPR consent dialog in adb_stress_tools_v4.4.6.py and paired it with updated smoke_test_runner_v446.py, ab_test_runner_v446.py, test_mock_suite_v446.py, and test_config_v446_full.json.
+
+🚀 v4.4.5
+[Fingerprint HAL Stress] Added Mode 4 (USB / Vendor SDK Stress (No Enroll)): Added dedicated stress testing for POS/embedded devices using USB / Vendor SDK fingerprint sensors without Android Biometric HAL integration or lockscreen enrollment.
+[USB Bus Monitoring] Dual-Path Enumeration Check: Implemented _get_usb_devices() and _check_usb_fingerprint_present() (lsusb with sysfs fallback), supporting manual VID:PID filtering, automatic common fingerprint VID detection, and baseline USB drop detection across Sleep/Wake cycles.
+[Vendor SDK App Lifecycle] Optional App Stress Integration: Added a Vendor SDK App Package field to cold-start the vendor app each cycle, verify process liveness via pidof, and force-stop to stress USB handle acquisition and teardown.
+
+🚀 v4.4.4
+[MDM Framework Stress] system_server Soft-Reboot Recovery & Zombie Profile Cleanup: Added auto-recovery when system_server crashes under OOM (up to 120s wait with Wi-Fi ADB reconnect), automated cleanup of leftover zombie MDM_Stress profiles before retrying (preventing Error Code 6), added -w to am start-user to ensure full startup before Profile Owner assignment, and extended teardown wait to 15s for memory GC and I/O cleanup.
+[Fingerprint HAL Stress] Multi-Mode Biometric Testing (Modes 1–3):
+Mode 1: Active HAL IPC probing (cmd fingerprint sync) combined with Sleep/Wake cycles.
+Mode 2: Standard BiometricPrompt functional stress integrated with TPM_OSD/.BiometricTestActivity, TPM_BIOMETRIC_TEST logcat parsing, and 4s unattended auto-cancel.
+Mode 3: cmd fingerprint / Virtual HAL automated Hit/Reject alternation with graceful fallback on physical HAL devices.
+[System Restart & Shutdown Stress] Watchdog Protection Deferral: Deferred ADB Watchdog disconnection flagging through the post-boot stabilization window to prevent false-positive ADB Connection Lost aborts.
+[Wi-Fi ADB Stability] Post-Boot Auto-Reconnect Fallback: Added periodic adb connect recovery logic during post-boot hold intervals to handle transient wireless network instability after device reboot.
+
+🚀 v4.4.6
+[麥克風 / 音訊] 修正 Microphone Audio HAL Stress 誤判需選 MP3： 將主程式的 UI 面板切換、開測參數檢查與結束清理條件由 "Audio" in test_type 改為 test_type.startswith("Audio -")，避免使用 tinycap 錄音的麥克風測項被誤擋。
+[指紋模式 4] 新增 dumpsys usb 三層偵測防呆： 將 _get_usb_devices() 擴充為三層機制（lsusb → /sys/bus/usb/devices → adb shell dumpsys usb），支援解析十進位與十六進位 VID:PID，解決非 Root Android 14–16 裝置受 SELinux 權限阻擋的問題。
+[瀏覽器下載] 強化新版 Chrome FRE 繞過與重觸發： 改寫 _check_and_click_download_prompt() 為不依賴屬性順序的 XML 節點解析，優先點擊 signin_fre_dismiss_button、ack_button、terms_accept 與中英文現代歡迎頁按鈕（Use without an account、Got it、不使用帳戶、我知道了）；若通過歡迎頁後首次下載 Intent 被吃掉，將自動重送下載網址。
+[本機複製壓測] 補齊防空跑驗證： 來源目錄不存在或為空時自動建立 10MB 測試檔（copy_test_10mb.bin），每圈複製後以 du -sk 與 ls -A 驗證目標端確實寫入資料，杜絕空跑假 PASS。
+[法遵與自動化測試] 保留 GDPR 彈窗並升級配套腳本： 主程式完整保留啟動時強制 GDPR 同意彈窗，並同步提供 36 測項完整設定檔（test_config_v446_full.json）與對應的 Smoke / A/B / Mock 測試腳本。
+
+🚀 v4.4.5
+[Fingerprint HAL Stress] 新增模式 4（USB / Vendor SDK Stress (No Enroll)）： 專為走 USB / Vendor SDK、未接入 Android 原生 Biometric HAL 且不支援鎖屏指紋解鎖的 POS 裝置設計，免設密碼、免註冊指紋即可壓測。
+[USB 裝置監控] 雙重列舉與掉線偵測： 新增 lsusb 與 sysfs 雙路徑偵測，支援手動指定 VID:PID、自動辨識常見指紋晶片 VID，或以初始 USB 清單為基準監控休眠喚醒前後是否掉線。
+[Vendor SDK App 壓測] 支援選填專測 App 生命週期驗證： 新增 Vendor SDK App Package 欄位，每圈自動冷啟動 App 初始化感測器、以 pidof 確認未閃退後強制關閉，驗證 USB Handle 釋放穩定度。
+
+🚀 v4.4.4
+[MDM Framework Stress] system_server 軟重啟復原與殭屍 Profile 清理： 遇 OOM 導致 system_server 崩潰時自動等待復原（最長 120 秒並重連 Wi-Fi ADB），重試前自動強制清除殘留的殭屍 MDM_Stress Profile（避免 Error Code 6）；am start-user 加上 -w 確保啟動完成後再指派 Profile Owner，並將拆除後的 GC / I/O 緩衝等待延長至 15 秒。
+[Fingerprint HAL Stress] 新增多模式生物辨識壓測（Mode 1–3）：
+Mode 1：以 cmd fingerprint sync 主動驗證 HAL IPC 存活並搭配休眠喚醒壓測。
+Mode 2：整合 TPM_OSD/.BiometricTestActivity 執行標準 BiometricPrompt 壓測、解析 TPM_BIOMETRIC_TEST Logcat 並支援 4 秒自動取消。
+Mode 3：支援 cmd fingerprint / Virtual HAL 自動交替模擬合法／非法指紋，於實體 HAL 裝置則自動平滑降級驗證。
+[System Restart & Shutdown Stress] 延後斷線守門員判定： 調整重開機後穩定期內的 Watchdog 保護時機，避免機台剛開機時誤報 ADB Connection Lost 導致測試中斷。
+[Wi-Fi ADB 穩定度] 開機後自動重連機制： 在重開機後的等待階段加入定期 adb connect 補救與復原邏輯，降低無線 ADB 因開機初期網路短暫不穩而斷線的機率。
 
 🚀 v4.4.3 更新**
 [MDM Framework Stress] 修正 OOM 崩潰時的 Wi-Fi ADB 斷線誤判：** 解決因極端記憶體耗盡導致 `system_server` 崩潰（軟重啟）時，背景 ADB Watchdog 會誤判連線遺失並強制中斷測試的問題。現已在 120 秒的復原等待期間正確暫停 Watchdog 監控 (`expected_disconnect = True`)。
